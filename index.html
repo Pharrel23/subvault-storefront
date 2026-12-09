@@ -76,7 +76,7 @@
         <button class="filter active" data-filter="All">All</button><button class="filter" data-filter="Music">Music</button><button class="filter" data-filter="Video">Video</button><button class="filter" data-filter="Digital">Digital</button>
       </div>
       <div class="grid" id="productGrid"></div>
-      <div class="notice"><b>Launch preview:</b> SUBVAULT is being prepared. Product cards are catalogue placeholders, not offers for sale. Prices, stock and delivery methods must be confirmed with authorised suppliers before checkout is activated. No payment is collected on this preview website.</div>
+      <div class="notice"><b>Demo mode:</b> Netflix, Spotify and Google Play can be added to the cart using clearly marked test-only values. These are not real prices or offers for sale. No payment is collected and no digital product is delivered. All other products remain Coming soon.</div>
     </section>
 
     <section id="how">
@@ -93,19 +93,19 @@
   <footer><div class="shell foot"><div><div class="brand" style="font-size:16px"><span class="brandmark" style="width:27px;height:27px">S</span>SUB<span>VAULT</span></div><p style="margin:9px 0 0">Your digital world. One secure vault.</p></div><div>© <span id="year"></span> SUBVAULT. Independent digital storefront concept.</div></div></footer>
 
   <div class="overlay" id="cartOverlay" role="dialog" aria-modal="true" aria-label="Shopping cart">
-    <aside class="drawer"><div class="drawerhead"><h2>Your cart</h2><button class="close" id="closeCart">Close ✕</button></div><div id="cartItems"></div><div class="total"><span>Subtotal</span><span id="subtotal">GH₵0.00</span></div><button class="primary checkout" id="checkoutBtn">Checkout unavailable in preview</button><p class="modalnote">Checkout is intentionally disabled until a verified Paystack integration, supplier permissions, product stock and fulfilment backend are configured. This preview does not accept payments.</p></aside>
+    <aside class="drawer"><div class="drawerhead"><h2>Your cart</h2><button class="close" id="closeCart">Close ✕</button></div><div id="cartItems"></div><div class="total"><span>Subtotal</span><span id="subtotal">GH₵0.00</span></div><button class="primary checkout" id="checkoutBtn">Demo checkout disabled</button><p class="modalnote">Demo only: test values are not actual selling prices. Checkout, payment collection and product delivery are disabled. Do not send money for these demo items.</p></aside>
   </div>
   <div class="toast" id="toast"></div>
 <script>
 const products = [
-  {id:"netflix",name:"Netflix",category:"Video",symbol:"N",desc:"Video entertainment · authorised regional options only",status:"Coming soon"},
-  {id:"spotify",name:"Spotify",category:"Music",symbol:"S",desc:"Music streaming · eligible codes or authorised supply",status:"Coming soon"},
-  {id:"applemusic",name:"Apple Music",category:"Music",symbol:"♫",desc:"Music subscription · region and reseller eligibility apply",status:"Coming soon"},
-  {id:"youtube",name:"YouTube Premium",category:"Video",symbol:"▶",desc:"Video and music · authorised subscription options",status:"Coming soon"},
-  {id:"microsoft",name:"Microsoft 365",category:"Digital",symbol:"M",desc:"Productivity software · genuine licence options",status:"Coming soon"},
-  {id:"gaming",name:"Gaming gift cards",category:"Digital",symbol:"✧",desc:"Digital vouchers · region compatibility must be checked",status:"Coming soon"},
-  {id:"googleplay",name:"Google Play",category:"Digital",symbol:"G",desc:"Digital gift cards · country restrictions apply",status:"Coming soon"},
-  {id:"itunes",name:"Apple Gift Card",category:"Digital",symbol:"A",desc:"Apple digital credit · regional restrictions apply",status:"Coming soon"}
+  {id:"netflix",name:"Netflix",category:"Video",symbol:"N",desc:"Demo catalogue item · availability and authorised regional supply must be confirmed",status:"Demo item",price:1,enabled:true},
+  {id:"spotify",name:"Spotify",category:"Music",symbol:"S",desc:"Demo catalogue item · availability and authorised supply must be confirmed",status:"Demo item",price:2,enabled:true},
+  {id:"applemusic",name:"Apple Music",category:"Music",symbol:"♫",desc:"Music subscription · region and reseller eligibility apply",status:"Coming soon",enabled:false},
+  {id:"youtube",name:"YouTube Premium",category:"Video",symbol:"▶",desc:"Video and music · authorised subscription options",status:"Coming soon",enabled:false},
+  {id:"microsoft",name:"Microsoft 365",category:"Digital",symbol:"M",desc:"Productivity software · genuine licence options",status:"Coming soon",enabled:false},
+  {id:"gaming",name:"Gaming gift cards",category:"Digital",symbol:"✧",desc:"Digital vouchers · region compatibility must be checked",status:"Coming soon",enabled:false},
+  {id:"googleplay",name:"Google Play",category:"Digital",symbol:"G",desc:"Demo catalogue item · country restrictions and authorised supply must be confirmed",status:"Demo item",price:3,enabled:true},
+  {id:"itunes",name:"Apple Gift Card",category:"Digital",symbol:"A",desc:"Apple digital credit · regional restrictions apply",status:"Coming soon",enabled:false}
 ];
 let cart = [];
 const grid = document.getElementById("productGrid");
@@ -114,22 +114,31 @@ function renderProducts(){
   const term = document.getElementById("search").value.toLowerCase();
   const active = document.querySelector(".filter.active").dataset.filter;
   const filtered = products.filter(p => (active==="All" || p.category===active) && (p.name+" "+p.desc).toLowerCase().includes(term));
-  grid.innerHTML = filtered.map(p=>`<article class="product"><div class="producttop"><div class="producticon">${p.symbol}</div><span class="pill">${p.status}</span></div><h3>${p.name}</h3><p>${p.desc}</p><div class="productbottom"><div class="price">Price TBA<small>Not yet available</small></div><button class="add" disabled title="Product not yet available">Coming soon</button></div></article>`).join("");
+  grid.innerHTML = filtered.map(p=>`<article class="product"><div class="producttop"><div class="producticon">${p.symbol}</div><span class="pill">${p.status}</span></div><h3>${p.name}</h3><p>${p.desc}</p><div class="productbottom"><div class="price">${p.enabled ? money(p.price) : "Price TBA"}<small>${p.enabled ? "TEST VALUE ONLY · NOT A SALE PRICE" : "Not yet available"}</small></div><button class="add" data-add="${p.id}" ${p.enabled ? "" : "disabled"} title="${p.enabled ? "Add demo item to cart" : "Product not yet available"}">${p.enabled ? "Add demo item" : "Coming soon"}</button></div></article>`).join("");
   if(!filtered.length) grid.innerHTML='<p class="empty">No products match your search.</p>';
 }
 function renderCart(){
   document.getElementById("cartCount").textContent=cart.length;
   const el=document.getElementById("cartItems");
-  el.innerHTML=cart.length?cart.map((p,i)=>`<div class="cartline"><div><b>${p.name}</b><small>Catalogue preview · not purchasable</small></div><button class="remove" data-remove="${i}">Remove</button></div>`).join(""):'<div class="empty">Your cart is empty. Products will be enabled when the store is ready.</div>';
-  document.getElementById("subtotal").textContent=money(0);
+  el.innerHTML=cart.length?cart.map((p,i)=>`<div class="cartline"><div><b>${p.name}</b><small>Demo value only · ${money(p.price)}</small></div><button class="remove" data-remove="${i}">Remove</button></div>`).join(""):'<div class="empty">Your cart is empty. Add a demo item from the catalogue to test the cart.</div>';
+  document.getElementById("subtotal").textContent=money(cart.reduce((sum,p)=>sum+p.price,0));
   el.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{cart.splice(Number(b.dataset.remove),1);renderCart()}));
 }
+grid.addEventListener("click",e=>{
+  const button=e.target.closest("[data-add]");
+  if(!button || button.disabled) return;
+  const product=products.find(p=>p.id===button.dataset.add && p.enabled);
+  if(!product) return;
+  cart.push(product);
+  renderCart();
+  showToast(product.name+" added to demo cart.");
+});
 document.querySelectorAll(".filter").forEach(b=>b.addEventListener("click",()=>{document.querySelector(".filter.active").classList.remove("active");b.classList.add("active");renderProducts()}));
 document.getElementById("search").addEventListener("input",renderProducts);
 document.getElementById("openCart").addEventListener("click",()=>{renderCart();document.getElementById("cartOverlay").classList.add("show")});
 document.getElementById("closeCart").addEventListener("click",()=>document.getElementById("cartOverlay").classList.remove("show"));
 document.getElementById("cartOverlay").addEventListener("click",e=>{if(e.target.id==="cartOverlay")e.currentTarget.classList.remove("show")});
-document.getElementById("checkoutBtn").addEventListener("click",()=>showToast("Checkout is disabled until secure payment and fulfilment are configured."));
+document.getElementById("checkoutBtn").addEventListener("click",()=>showToast("Demo checkout is disabled. No payment can be made."));
 function showToast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
 document.getElementById("year").textContent=new Date().getFullYear();
 renderProducts();renderCart();

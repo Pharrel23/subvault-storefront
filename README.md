@@ -37,3 +37,7 @@ This starter is deliberately a frontend preview, not a production checkout. Do n
 
 ## Product data
 The visible catalogue is intentionally marked "Coming soon". Do not change it to purchasable until the product is genuinely available, legally resellable and its price/region/term are known.
+
+
+## Demo cart update
+The current demo build enables Netflix, Spotify and Google Play as sample cart items with test-only values of GH₵1, GH₵2 and GH₵3. These are not real selling prices or offers. Cart add/remove and subtotal are for interface testing only. Checkout remains disabled; no payments are collected and no products are delivered.
