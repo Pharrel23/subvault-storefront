@@ -256,7 +256,7 @@ function renderCart() {
   const count = cart.length;
   const cartMarkup = count ? cart.map((product, index) => `
     <div class="cartline">
-      <div>${escapeHTML(product.name)}<small>Demo item</small></div>
+      <div>${escapeHTML(product.name)}<small>${product.duration ? escapeHTML(product.duration) + ' subscription · demo item' : 'Demo item'}</small></div>
       <div>${money(product.price)}<button class="remove" data-remove="${index}">Remove</button></div>
     </div>`).join('') : emptyCartMarkup();
 
@@ -277,9 +277,16 @@ document.getElementById('productGrid').addEventListener('click', event => {
 
   document.getElementById('popupName').textContent = product.name;
   document.getElementById('popupDescription').textContent = product.desc;
-  document.getElementById('popupPrice').textContent = 'Demo price: ' + money(product.price);
-  document.getElementById('popupDuration').innerHTML = '<option>Duration options coming soon</option>';
-  document.getElementById('popupDuration').disabled = true;
+  document.getElementById('popupPrice').textContent = 'Demo price: ' + money(product.price) + ' · subscription prices TBA';
+  const durationSelect = document.getElementById('popupDuration');
+  const subscriptionProducts = ['netflix', 'spotify', 'applemusic', 'googleplay', 'youtube'];
+  if (subscriptionProducts.includes(product.id)) {
+    durationSelect.innerHTML = '<option value="1 Month">1 Month — price TBA</option><option value="6 Months">6 Months — price TBA</option><option value="12 Months">12 Months — price TBA</option>';
+    durationSelect.disabled = false;
+  } else {
+    durationSelect.innerHTML = '<option value="">Duration options coming soon</option>';
+    durationSelect.disabled = true;
+  }
   document.getElementById('popupAdd').dataset.productId = product.id;
   document.getElementById('productOverlay').classList.add('show');
 });
@@ -289,10 +296,13 @@ document.getElementById('popupAdd').addEventListener('click', () => {
   const product = products.find(item => item.id === id && item.enabled);
   if (!product) return;
 
-  cart.push(product);
+  const durationSelect = document.getElementById('popupDuration');
+  const subscriptionProducts = ['netflix', 'spotify', 'applemusic', 'googleplay', 'youtube'];
+  const selectedDuration = subscriptionProducts.includes(product.id) ? durationSelect.value : '';
+  cart.push({ ...product, duration: selectedDuration });
   renderCart();
   document.getElementById('productOverlay').classList.remove('show');
-  showToast(product.name + ' added to demo cart.');
+  showToast(product.name + (selectedDuration ? ' · ' + selectedDuration : '') + ' added to demo cart.');
 });
 
 document.addEventListener('click', event => {
